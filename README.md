@@ -45,7 +45,14 @@ st.write(result.transcript)  # [{"role": "user" | "agent", "text": "..."}]
 st.download_button("Export transcript", result.to_text(), file_name="transcript.txt")
 ```
 
-`voice_agent()` reads your LiveKit credentials from three environment variables. Find the values in your LiveKit Cloud project under **Settings > API keys**, and set them before you run the app:
+`voice_agent()` reads your LiveKit credentials from three environment variables:
+
+- `LIVEKIT_URL`: your project's WebSocket URL, which looks like `wss://your-project.livekit.cloud`.
+- `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`: an API key pair for that project.
+
+All three are in your project's settings on [LiveKit Cloud](https://cloud.livekit.io/). With the [LiveKit CLI](https://docs.livekit.io/intro/basics/cli/), `lk project list` shows the URL, and `lk app env -w` writes all three to a `.env.local` file.
+
+Set them before you run the app:
 
 ```console
 export LIVEKIT_URL="wss://your-project.livekit.cloud"
