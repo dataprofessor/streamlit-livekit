@@ -81,17 +81,29 @@ result = voice_agent(
 
 ### Talking to an agent on your machine
 
-By default, `lk agent dev` registers your agent under a random `dev-...` deployment. Give the deployment a name instead, and pass the same name to `voice_agent()`:
+While you develop, run your agent and the Streamlit app side by side, each in its own terminal.
 
-```console
-lk agent dev --deployment local-dev
-```
+1. In your agent's project folder, start the agent under a named deployment:
 
-```python
-voice_agent("my-agent", deployment="local-dev")
-```
+   ```console
+   lk agent dev --deployment local-dev
+   ```
 
-To reach your production deployment on LiveKit Cloud, leave `deployment` empty.
+   Without `--deployment`, `lk agent dev` registers under a random `dev-...` name that your app can't know in advance.
+
+2. In your app, pass the same deployment name to `voice_agent()`:
+
+   ```python
+   voice_agent("my-agent", deployment="local-dev")
+   ```
+
+3. In a second terminal, run the app:
+
+   ```console
+   streamlit run streamlit_app.py
+   ```
+
+To reach your production deployment on LiveKit Cloud instead, leave `deployment` empty, and you don't need `lk agent dev`.
 
 ### Passing context to your agent
 
@@ -141,13 +153,18 @@ LiveKit only dispatches an agent when a room is created, so every conversation g
 [`example/streamlit_app.py`](example/streamlit_app.py) is a complete page, including a name field and transcript export. To run it:
 
 1. Copy `example/.streamlit/secrets.toml.example` to `example/.streamlit/secrets.toml` and fill in your LiveKit credentials.
-2. Start your agent.
-3. Run the app:
+2. In your agent's project folder, start the agent. The example dispatches to the `local-dev` deployment:
 
-```console
-cd example
-streamlit run streamlit_app.py
-```
+   ```console
+   lk agent dev --deployment local-dev
+   ```
+
+3. In a second terminal, run the app:
+
+   ```console
+   cd example
+   streamlit run streamlit_app.py
+   ```
 
 ## Development
 
