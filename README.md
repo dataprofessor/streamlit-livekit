@@ -45,7 +45,32 @@ st.write(result.transcript)  # [{"role": "user" | "agent", "text": "..."}]
 st.download_button("Export transcript", result.to_text(), file_name="transcript.txt")
 ```
 
-`voice_agent()` reads your LiveKit credentials from the `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET` environment variables. You can also pass them as the `url`, `api_key`, and `api_secret` arguments.
+`voice_agent()` reads your LiveKit credentials from three environment variables. Find the values in your LiveKit Cloud project under **Settings > API keys**, and set them before you run the app:
+
+```console
+export LIVEKIT_URL="wss://your-project.livekit.cloud"
+export LIVEKIT_API_KEY="your-api-key"
+export LIVEKIT_API_SECRET="your-api-secret"
+streamlit run streamlit_app.py
+```
+
+You can also pass them as arguments, for example from `.streamlit/secrets.toml`:
+
+```toml
+# .streamlit/secrets.toml
+LIVEKIT_URL = "wss://your-project.livekit.cloud"
+LIVEKIT_API_KEY = "your-api-key"
+LIVEKIT_API_SECRET = "your-api-secret"
+```
+
+```python
+result = voice_agent(
+    "my-agent",
+    url=st.secrets["LIVEKIT_URL"],
+    api_key=st.secrets["LIVEKIT_API_KEY"],
+    api_secret=st.secrets["LIVEKIT_API_SECRET"],
+)
+```
 
 ### Talking to an agent on your machine
 
