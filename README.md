@@ -91,10 +91,10 @@ While you develop, run your agent and the Streamlit app side by side, each in it
 
    Without `--deployment`, `lk agent dev` registers under a random `dev-...` name that your app can't know in advance.
 
-2. In your app, pass the same deployment name to `voice_agent()`:
+2. In your Streamlit app's code (for example `streamlit_app.py`), pass the same deployment name to `voice_agent()`:
 
    ```python
-   voice_agent("my-agent", deployment="local-dev")
+   result = voice_agent("my-agent", deployment="local-dev")
    ```
 
 3. In a second terminal, run the app:
@@ -153,7 +153,7 @@ LiveKit only dispatches an agent when a room is created, so every conversation g
 [`example/streamlit_app.py`](example/streamlit_app.py) is a complete page, including a name field and transcript export. To run it:
 
 1. Copy `example/.streamlit/secrets.toml.example` to `example/.streamlit/secrets.toml` and fill in your LiveKit credentials.
-2. In your agent's project folder, start the agent. The example dispatches to the `local-dev` deployment:
+2. In your agent's project folder, start the agent. The example already passes `deployment="local-dev"` to `voice_agent()` through the `AGENT_DEPLOYMENT` constant at the top of `streamlit_app.py`, so use that name:
 
    ```console
    lk agent dev --deployment local-dev
