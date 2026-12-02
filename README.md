@@ -82,6 +82,8 @@ Open http://localhost:8501, click **Start conversation**, allow microphone acces
 
 ## Usage
 
+This snippet is a complete Streamlit app. It shows the voice panel for an agent named `my-agent`, displays the conversation's state and transcript as they update, and adds a button that lets the user download the transcript:
+
 ```python
 import streamlit as st
 from streamlit_livekit import voice_agent
