@@ -65,7 +65,16 @@ st.download_button("Export transcript", result.to_text(), file_name="transcript.
 2. Creates an access token for a new room, unless the current conversation already has one. The token asks LiveKit to dispatch the agent named `agent_name`, on the given `deployment`, with your `metadata`.
 3. Shows the panel and returns a `VoiceAgentResult` with the conversation's latest state and transcript. Each change in the panel reruns your script, so the result is always current.
 
-Only `agent_name` is required. Every other argument has a default:
+`agent_name` is the one argument you must pass. It's the name your agent registers with LiveKit, set in the agent's code by `@server.rtc_session(agent_name="...")`, and it tells LiveKit which agent to send into the room. If it doesn't match the name in your agent's code, no agent joins and the panel waits.
+
+Every other argument is optional, and is passed by name (as in `deployment="local-dev"`) because of the `*` in the signature. The defaults let `voice_agent("my-agent")` on its own reach your agent on LiveKit Cloud, with your credentials read from the environment. Pass the others when you need to:
+
+- `deployment`: to reach an agent running on your machine instead of on LiveKit Cloud.
+- `metadata`: to send the agent context, such as the user's name.
+- `url`, `api_key` and `api_secret`: to pass credentials directly, for example from `st.secrets`, instead of using environment variables.
+- `room_prefix`, `token_ttl` and `key`: to change room names, how long a token lasts, or to show more than one panel on a page.
+
+The full signature, with each default:
 
 ```python
 voice_agent(
