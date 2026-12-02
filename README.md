@@ -10,13 +10,13 @@ Here it is in action: the user enters their name, starts a conversation, and ask
 
 The library gives you one function, `voice_agent()`, built with [Streamlit custom components (v2)](https://docs.streamlit.io/develop/api-reference/custom-components/st.components.v2.component). Call it, and your app shows a panel with:
 
-- Start, End, and Mute buttons.
-- Audio meters for you and the agent, plus the agent's state (listening, thinking, or speaking).
-- A live transcript.
+- Start, End, and Mute buttons, plus a New conversation button once a call ends.
+- Audio meters for you and the agent, plus the [agent's state](https://docs.livekit.io/frontends/build/agent-state/) (listening, thinking, or speaking).
+- A live [transcript](https://docs.livekit.io/agents/multimodality/text/) of both sides.
 
-The panel matches your app's light, dark, or custom theme.
+The panel matches your app's light, dark, or [custom theme](https://docs.streamlit.io/develop/concepts/configuration/theming).
 
-Behind the scenes, Python only creates an access token, which sends your agent to a fresh room for each conversation. The audio itself streams directly between the browser and LiveKit through [`livekit-client`](https://github.com/livekit/client-sdk-js).
+Behind the scenes, Python only creates an [access token](https://docs.livekit.io/frontends/authentication/tokens/). The token [dispatches your agent](https://docs.livekit.io/agents/server/agent-dispatch/) to a fresh [room](https://docs.livekit.io/intro/basics/rooms-participants-tracks/) for each conversation. The audio itself streams directly between the browser and LiveKit through [`livekit-client`](https://github.com/livekit/client-sdk-js).
 
 ## Installation
 
