@@ -26,6 +26,43 @@ pip install streamlit-livekit
 
 You'll need Python 3.10+ and Streamlit 1.51+, plus a [LiveKit Cloud](https://cloud.livekit.io/) project (or a self-hosted LiveKit server) and an agent built with [LiveKit Agents](https://docs.livekit.io/agents/). The Quickstart below sets up both.
 
+## API
+
+Here's the API in action: a minimal app that shows the voice panel, displays the conversation's state and transcript as they update, and lets the user download the transcript.
+
+```python
+import streamlit as st
+from streamlit_livekit import voice_agent
+
+st.title("Voice agent")
+
+# "my-agent" must match the agent_name in your agent's code. "local-dev" is the
+# deployment from `lk agent dev --deployment local-dev`; leave it out to reach
+# the agent you deployed to LiveKit Cloud.
+result = voice_agent("my-agent", deployment="local-dev")
+
+st.write(result.state)  # "idle" | "connecting" | "connected" | "ended"
+st.write(result.transcript)  # [{"role": "user" | "agent", "text": "..."}]
+
+# Let the user save the conversation
+st.download_button("Export transcript", result.to_text(), file_name="transcript.txt")
+```
+
+The full signature:
+
+`voice_agent(agent_name, *, deployment="", metadata=None, url=None, api_key=None, api_secret=None, room_prefix="streamlit", token_ttl=timedelta(minutes=15), key="voice_agent")`
+
+It returns a `VoiceAgentResult`:
+
+| Field / method | Description |
+|---|---|
+| `state` | `"idle"`, `"connecting"`, `"connected"`, or `"ended"` |
+| `transcript` | Final lines so far, as `[{"role": "user" \| "agent", "text": ...}]` |
+| `room` | The LiveKit room for the current conversation |
+| `to_text()` | The transcript as plain text, one `You:` or `Agent:` line per turn |
+
+LiveKit only dispatches an agent when a room is created, so every conversation gets its own room. When the user clicks "New conversation", the panel asks Python for a fresh room and token.
+
 ## Credentials
 
 `voice_agent()` reads your LiveKit credentials from three environment variables:
@@ -115,43 +152,6 @@ This takes you from nothing to talking with a voice agent in your own Streamlit 
 Open http://localhost:8501, click **Start conversation**, allow microphone access, and say hello.
 
 When your agent is live on LiveKit Cloud, set `AGENT_DEPLOYMENT = ""`. See [Deploying to production](#deploying-to-production).
-
-## API
-
-Here's the API in action: a minimal app that shows the voice panel, displays the conversation's state and transcript as they update, and lets the user download the transcript.
-
-```python
-import streamlit as st
-from streamlit_livekit import voice_agent
-
-st.title("Voice agent")
-
-# "my-agent" must match the agent_name in your agent's code. "local-dev" is the
-# deployment from `lk agent dev --deployment local-dev`; leave it out to reach
-# the agent you deployed to LiveKit Cloud.
-result = voice_agent("my-agent", deployment="local-dev")
-
-st.write(result.state)  # "idle" | "connecting" | "connected" | "ended"
-st.write(result.transcript)  # [{"role": "user" | "agent", "text": "..."}]
-
-# Let the user save the conversation
-st.download_button("Export transcript", result.to_text(), file_name="transcript.txt")
-```
-
-The full signature:
-
-`voice_agent(agent_name, *, deployment="", metadata=None, url=None, api_key=None, api_secret=None, room_prefix="streamlit", token_ttl=timedelta(minutes=15), key="voice_agent")`
-
-It returns a `VoiceAgentResult`:
-
-| Field / method | Description |
-|---|---|
-| `state` | `"idle"`, `"connecting"`, `"connected"`, or `"ended"` |
-| `transcript` | Final lines so far, as `[{"role": "user" \| "agent", "text": ...}]` |
-| `room` | The LiveKit room for the current conversation |
-| `to_text()` | The transcript as plain text, one `You:` or `Agent:` line per turn |
-
-LiveKit only dispatches an agent when a room is created, so every conversation gets its own room. When the user clicks "New conversation", the panel asks Python for a fresh room and token.
 
 ## Deploying to production
 
