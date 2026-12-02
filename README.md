@@ -59,18 +59,39 @@ st.write(result.transcript)  # [{"role": "user" | "agent", "text": "..."}]
 st.download_button("Export transcript", result.to_text(), file_name="transcript.txt")
 ```
 
-The full signature:
+`voice_agent()` draws the voice panel and reports what happens in it. Each time Streamlit runs your script, it:
 
-`voice_agent(agent_name, *, deployment="", metadata=None, url=None, api_key=None, api_secret=None, room_prefix="streamlit", token_ttl=timedelta(minutes=15), key="voice_agent")`
+1. Reads your LiveKit credentials, from the arguments or the environment variables in [Credentials](#credentials). It raises a `ValueError` naming any that are missing.
+2. Creates an access token for a new room, unless the current conversation already has one. The token asks LiveKit to dispatch the agent named `agent_name`, on the given `deployment`, with your `metadata`.
+3. Shows the panel and returns a `VoiceAgentResult` with the conversation's latest state and transcript. Each change in the panel reruns your script, so the result is always current.
 
-It returns a `VoiceAgentResult`:
+Only `agent_name` is required. Every other argument has a default:
+
+```python
+voice_agent(
+    agent_name,                         # the agent_name your agent registers with
+    *,
+    deployment="",                      # "" for LiveKit Cloud; "local-dev" for `lk agent dev --deployment local-dev`
+    metadata=None,                      # context for the agent, as a dict (sent as JSON) or a string
+    url=None,                           # defaults to LIVEKIT_URL
+    api_key=None,                       # defaults to LIVEKIT_API_KEY
+    api_secret=None,                    # defaults to LIVEKIT_API_SECRET
+    room_prefix="streamlit",            # room names are this prefix plus a random suffix
+    token_ttl=timedelta(minutes=15),    # how long the user has to start the conversation
+    key="voice_agent",                  # give each panel its own key to show several on one page
+)
+```
+
+Your agent reads `metadata` as `ctx.job.metadata`. It's fixed once a conversation starts: a change you make before the user clicks Start applies right away, and one made later applies to the next conversation.
+
+The returned `VoiceAgentResult` has these fields:
 
 | Field / method | Description |
 |---|---|
-| `state` | `"idle"`, `"connecting"`, `"connected"`, or `"ended"` |
-| `transcript` | Final lines so far, as `[{"role": "user" \| "agent", "text": ...}]` |
-| `room` | The LiveKit room for the current conversation |
-| `to_text()` | The transcript as plain text, one `You:` or `Agent:` line per turn |
+| `state` | Where the conversation is: `"idle"` before the user clicks Start, and again if connecting fails; `"connecting"` while the browser loads `livekit-client` and joins the room; `"connected"` once the user is in the room and can talk (the agent may take a moment to join); and `"ended"` once the room disconnects, usually because the user clicked End, but also if the connection drops or the room is closed. Clicking "New conversation" starts again from `"idle"` with a fresh room. |
+| `transcript` | Every finished line of the current conversation so far, in order, as a list of `{"role": "user" \| "agent", "text": "..."}` dictionaries. Words still being spoken show in the panel but arrive here only once the line is final. It resets to `[]` when a new conversation starts. |
+| `room` | The name of the LiveKit room for the current conversation, such as `streamlit-3f9a1c0d2b7e`. Use it to find the session in LiveKit Cloud's logs and [Agent Observability](https://docs.livekit.io/testing/observability/). |
+| `to_text()` | The transcript as plain text, one `You: ...` or `Agent: ...` line per turn, ready for `st.download_button` or saving to a file. |
 
 LiveKit only dispatches an agent when a room is created, so every conversation gets its own room. When the user clicks "New conversation", the panel asks Python for a fresh room and token.
 
