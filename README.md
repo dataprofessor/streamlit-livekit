@@ -16,7 +16,14 @@ The library gives you one function, `voice_agent()`, built with [Streamlit custo
 
 The panel matches your app's light, dark, or [custom theme](https://docs.streamlit.io/develop/concepts/configuration/theming).
 
-Behind the scenes, Python only creates an [access token](https://docs.livekit.io/frontends/authentication/tokens/). The token [dispatches your agent](https://docs.livekit.io/agents/server/agent-dispatch/) to a fresh [room](https://docs.livekit.io/intro/basics/rooms-participants-tracks/) for each conversation. The audio itself streams directly between the browser and LiveKit through [`livekit-client`](https://github.com/livekit/client-sdk-js).
+Behind the scenes, Python's only job is to create an [access token](https://docs.livekit.io/frontends/authentication/tokens/). The audio never passes through your Streamlit server. The diagram below follows one conversation:
+
+1. Your Streamlit script calls `voice_agent()`, which creates the token and hands it to the voice panel in the browser.
+2. The panel uses the token to join a fresh LiveKit [room](https://docs.livekit.io/intro/basics/rooms-participants-tracks/), created for this conversation.
+3. The token also tells LiveKit to [dispatch your agent](https://docs.livekit.io/agents/server/agent-dispatch/), by its `agent_name`, to the same room. From then on, audio and transcript text flow both ways between the browser and the agent, through [`livekit-client`](https://github.com/livekit/client-sdk-js) and the room.
+4. As the conversation goes on, the panel sends its state and each finished transcript line back to Python, where you read them as `result.state` and `result.transcript`.
+
+<img src="https://raw.githubusercontent.com/dataprofessor/streamlit-livekit/main/docs/architecture.png" alt="Architecture: the Streamlit script sends a token to the voice panel in the browser; the panel streams audio to a LiveKit Cloud room, which dispatches the voice agent and relays audio and text with it; the panel returns state and transcript to VoiceAgentResult in Python." width="900">
 
 ## Installation
 
