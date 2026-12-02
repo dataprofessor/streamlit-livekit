@@ -24,7 +24,61 @@ Behind the scenes, Python only creates an access token, which sends your agent t
 pip install streamlit-livekit
 ```
 
-You'll need Python 3.10+ and Streamlit 1.51+, plus a [LiveKit Cloud](https://cloud.livekit.io/) project (or a self-hosted LiveKit server) and an agent built with [LiveKit Agents](https://docs.livekit.io/agents/).
+You'll need Python 3.10+ and Streamlit 1.51+, plus a [LiveKit Cloud](https://cloud.livekit.io/) project (or a self-hosted LiveKit server) and an agent built with [LiveKit Agents](https://docs.livekit.io/agents/). The Quickstart below sets up both.
+
+## Quickstart
+
+This takes you from nothing to talking with a voice agent in your own Streamlit app. Steps 3 and 6 each keep running, so they get their own terminal.
+
+1. Install the [LiveKit CLI](https://docs.livekit.io/intro/basics/cli/) and [uv](https://docs.astral.sh/uv/getting-started/installation/), which the agent uses to manage its dependencies:
+
+   - **macOS:** `brew install livekit-cli uv`
+   - **Linux:** `curl -sSL https://get.livekit.io/cli | bash`, then `curl -LsSf https://astral.sh/uv/install.sh | sh`
+   - **Windows:** `winget install LiveKit.LiveKitCLI`, then `winget install astral-sh.uv`
+
+2. Sign up for a free [LiveKit Cloud](https://cloud.livekit.io/) account if you don't have one, link it to the CLI, and create an agent from LiveKit's starter:
+
+   ```console
+   lk cloud auth
+   lk agent init my-agent --template agent-starter-python
+   ```
+
+   The starter registers its agent under the name `my-agent`, which is the name your app will ask for.
+
+3. Start the agent on your machine, under a deployment named `local-dev`:
+
+   ```console
+   cd my-agent
+   lk agent dev --deployment local-dev
+   ```
+
+   If you didn't let `lk agent init` install the agent's dependencies, run `uv sync` first.
+
+4. In a second terminal, make a folder for your app and install the library:
+
+   ```console
+   mkdir my-app && cd my-app
+   pip install streamlit-livekit
+   ```
+
+5. Write your LiveKit credentials to a `.env.local` file, and load them into the terminal (macOS and Linux):
+
+   ```console
+   lk app env -w
+   set -a; source .env.local; set +a
+   ```
+
+6. Save this as `app.py`, then run `streamlit run app.py`:
+
+   ```python
+   import streamlit as st
+   from streamlit_livekit import voice_agent
+
+   st.title("Voice agent")
+   voice_agent("my-agent", deployment="local-dev")
+   ```
+
+Open http://localhost:8501, click **Start conversation**, allow microphone access, and say hello.
 
 ## Usage
 
@@ -103,7 +157,7 @@ While you develop, run your agent and the Streamlit app side by side, each in it
    streamlit run streamlit_app.py
    ```
 
-To reach your production deployment on LiveKit Cloud instead, leave `deployment` empty, and you don't need `lk agent dev`.
+Once your agent is deployed to LiveKit Cloud (see [Deploying to production](#deploying-to-production)), leave `deployment` empty to reach it, and you don't need `lk agent dev`.
 
 ### Passing context to your agent
 
@@ -165,6 +219,31 @@ LiveKit only dispatches an agent when a room is created, so every conversation g
    cd example
    streamlit run streamlit_app.py
    ```
+
+## Deploying to production
+
+Going live takes two deployments: the agent on LiveKit Cloud, and the app wherever you host Streamlit.
+
+1. **Deploy the agent.** From your agent's folder, create it on LiveKit Cloud the first time, and deploy new versions after that:
+
+   ```console
+   lk agent create
+   lk agent deploy
+   ```
+
+   See [deploying agents](https://docs.livekit.io/deploy/agents/) for builds, secrets, and logs.
+
+2. **Point the app at production.** Remove the `deployment` argument, so `voice_agent()` dispatches to the agent you just deployed:
+
+   ```python
+   voice_agent("my-agent")
+   ```
+
+3. **Deploy the app.** For example, on [Streamlit Community Cloud](https://streamlit.io/cloud):
+   - Add `streamlit-livekit` to your app's `requirements.txt`.
+   - Paste `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET` into the app's **Secrets** settings, in the same format as `secrets.toml`.
+
+   Wherever you host it, serve the app over HTTPS: browsers only allow microphone access on HTTPS pages or `localhost`.
 
 ## Development
 
