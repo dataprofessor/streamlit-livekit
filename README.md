@@ -26,6 +26,39 @@ pip install streamlit-livekit
 
 You'll need Python 3.10+ and Streamlit 1.51+, plus a [LiveKit Cloud](https://cloud.livekit.io/) project (or a self-hosted LiveKit server) and an agent built with [LiveKit Agents](https://docs.livekit.io/agents/). The Quickstart below sets up both.
 
+## Credentials
+
+`voice_agent()` reads your LiveKit credentials from three environment variables:
+
+- `LIVEKIT_URL`: your project's WebSocket URL, which looks like `wss://your-project.livekit.cloud`.
+- `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`: an API key pair for that project.
+
+All three are in your project's settings on [LiveKit Cloud](https://cloud.livekit.io/), and `lk project list` shows the URL. Step 5 of the [Quickstart](#quickstart) writes and loads them for you. To set them by hand instead:
+
+```console
+export LIVEKIT_URL="wss://your-project.livekit.cloud"
+export LIVEKIT_API_KEY="your-api-key"
+export LIVEKIT_API_SECRET="your-api-secret"
+```
+
+You can also pass them as arguments, for example from `.streamlit/secrets.toml`:
+
+```toml
+# .streamlit/secrets.toml
+LIVEKIT_URL = "wss://your-project.livekit.cloud"
+LIVEKIT_API_KEY = "your-api-key"
+LIVEKIT_API_SECRET = "your-api-secret"
+```
+
+```python
+result = voice_agent(
+    "my-agent",
+    url=st.secrets["LIVEKIT_URL"],
+    api_key=st.secrets["LIVEKIT_API_KEY"],
+    api_secret=st.secrets["LIVEKIT_API_SECRET"],
+)
+```
+
 ## Quickstart
 
 This takes you from nothing to talking with a voice agent in your own Streamlit app. Steps 3 and 6 each keep running, so they get their own terminal.
@@ -70,104 +103,42 @@ This takes you from nothing to talking with a voice agent in your own Streamlit 
 
    To set them another way, see [Credentials](#credentials).
 
-6. Save the following code snippet as `app.py`, then run `streamlit run app.py`:
-
-   ```python
-   import streamlit as st
-   from streamlit_livekit import voice_agent
-
-   st.title("Voice agent")
-
-   # Ask LiveKit for the agent from step 2, on the deployment from step 3
-   result = voice_agent("my-agent", deployment="local-dev")
-
-   st.write(result.state)  # "idle" | "connecting" | "connected" | "ended"
-   st.write(result.transcript)  # [{"role": "user" | "agent", "text": "..."}]
-
-   # Let the user save the conversation
-   st.download_button("Export transcript", result.to_text(), file_name="transcript.txt")
-   ```
-
-Open http://localhost:8501, click **Start conversation**, allow microphone access, and say hello. The state and transcript under the panel update as you talk.
-
-When your agent is live on LiveKit Cloud, remove the `deployment` argument. See [Deploying to production](#deploying-to-production).
-
-### Credentials
-
-`voice_agent()` reads your LiveKit credentials from three environment variables:
-
-- `LIVEKIT_URL`: your project's WebSocket URL, which looks like `wss://your-project.livekit.cloud`.
-- `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`: an API key pair for that project.
-
-All three are in your project's settings on [LiveKit Cloud](https://cloud.livekit.io/), and `lk project list` shows the URL. Step 5 of the Quickstart writes and loads them for you. To set them by hand instead:
-
-```console
-export LIVEKIT_URL="wss://your-project.livekit.cloud"
-export LIVEKIT_API_KEY="your-api-key"
-export LIVEKIT_API_SECRET="your-api-secret"
-```
-
-You can also pass them as arguments, for example from `.streamlit/secrets.toml`:
-
-```toml
-# .streamlit/secrets.toml
-LIVEKIT_URL = "wss://your-project.livekit.cloud"
-LIVEKIT_API_KEY = "your-api-key"
-LIVEKIT_API_SECRET = "your-api-secret"
-```
-
-```python
-result = voice_agent(
-    "my-agent",
-    url=st.secrets["LIVEKIT_URL"],
-    api_key=st.secrets["LIVEKIT_API_KEY"],
-    api_secret=st.secrets["LIVEKIT_API_SECRET"],
-)
-```
-
-### Passing context to your agent
-
-Use `metadata` to send the agent anything it should know, such as the user's name, a persona picked in the sidebar, or the app's settings:
-
-```python
-name = st.text_input("Your name")
-persona = st.selectbox("Persona", ["Friendly", "Concise", "Pirate"])
-
-voice_agent("my-agent", metadata={"user_name": name, "persona": persona})
-```
-
-When a conversation starts, the dict reaches the agent as JSON job metadata. Read it in the agent's entrypoint:
-
-```python
-import json
-
-
-@server.rtc_session(agent_name="my-agent")
-async def my_agent(ctx: JobContext):
-    context = json.loads(ctx.job.metadata or "{}")
-    user_name = context.get("user_name")
-    ...
-```
-
-LiveKit dispatches the agent when a conversation's room is created, so the metadata is fixed at that moment. If you change it while the panel is idle, the panel picks up the new value right away. If you change it during or after a conversation, the current call is left alone and the new value applies to the next one.
-
-[LiveKit simulations](https://docs.livekit.io/testing/simulations/) can't set job metadata. To keep your agent testable, put the same values in each scenario's `userdata`, and have the agent read them from `ctx.simulation_context()` during a simulation.
-
-### The full example
-
-[`example/streamlit_app.py`](example/streamlit_app.py) extends the Quickstart app with a name field, which it sends to the agent as `metadata`, and shows the room, deployment, and state under the panel. It dispatches to `local-dev` through the `AGENT_DEPLOYMENT` constant at the top of the file.
-
-To run it from a clone of this repo, with the agent from step 3 still running:
-
-1. Copy `example/.streamlit/secrets.toml.example` to `example/.streamlit/secrets.toml` and fill in your LiveKit credentials.
-2. Run the app:
+6. Download the example app, [`example/streamlit_app.py`](example/streamlit_app.py), and run it:
 
    ```console
-   cd example
+   curl -O https://raw.githubusercontent.com/dataprofessor/streamlit-livekit/main/example/streamlit_app.py
    streamlit run streamlit_app.py
    ```
 
+   It asks LiveKit for the agent from step 2 (`AGENT_NAME = "my-agent"`) on the deployment from step 3 (`AGENT_DEPLOYMENT = "local-dev"`), both set at the top of the file. It also has a name field, which it sends to the agent so it can greet you by name, and an Export transcript button.
+
+Open http://localhost:8501, click **Start conversation**, allow microphone access, and say hello.
+
+When your agent is live on LiveKit Cloud, set `AGENT_DEPLOYMENT = ""`. See [Deploying to production](#deploying-to-production).
+
 ## API
+
+Here's the API in action: a minimal app that shows the voice panel, displays the conversation's state and transcript as they update, and lets the user download the transcript.
+
+```python
+import streamlit as st
+from streamlit_livekit import voice_agent
+
+st.title("Voice agent")
+
+# "my-agent" must match the agent_name in your agent's code. "local-dev" is the
+# deployment from `lk agent dev --deployment local-dev`; leave it out to reach
+# the agent you deployed to LiveKit Cloud.
+result = voice_agent("my-agent", deployment="local-dev")
+
+st.write(result.state)  # "idle" | "connecting" | "connected" | "ended"
+st.write(result.transcript)  # [{"role": "user" | "agent", "text": "..."}]
+
+# Let the user save the conversation
+st.download_button("Export transcript", result.to_text(), file_name="transcript.txt")
+```
+
+The full signature:
 
 `voice_agent(agent_name, *, deployment="", metadata=None, url=None, api_key=None, api_secret=None, room_prefix="streamlit", token_ttl=timedelta(minutes=15), key="voice_agent")`
 
