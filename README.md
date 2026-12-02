@@ -68,7 +68,7 @@ This takes you from nothing to talking with a voice agent in your own Streamlit 
    set -a; source .env.local; set +a
    ```
 
-6. Save this as `app.py`, then run `streamlit run app.py`:
+6. Save the following code snippet as `app.py`, then run `streamlit run app.py`:
 
    ```python
    import streamlit as st
