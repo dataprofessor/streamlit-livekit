@@ -1,5 +1,6 @@
 # Lints and tests every push to main and every pull request, so a broken
-# commit shows up right away instead of at release time.
+# commit shows up right away instead of at release time. Releases run it too:
+# publish.yml calls it and only builds once it passes.
 
 name: CI
 
@@ -7,6 +8,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # publish.yml runs this first, and only publishes if it passes
+  workflow_call:
 
 permissions:
   contents: read

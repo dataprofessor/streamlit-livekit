@@ -1,5 +1,8 @@
 # Publishes streamlit-livekit to PyPI when a GitHub release is published.
 #
+# Runs ci.yml (lint and tests on every supported Python) first, and only
+# builds and publishes if it passes.
+#
 # Uses PyPI trusted publishing (OIDC), so no API token is stored in GitHub.
 # PyPI must list this repository, this workflow file (publish.yml), and the
 # `pypi` environment as a trusted publisher for the project.
@@ -17,8 +20,13 @@ permissions:
   contents: read
 
 jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
   build:
     name: Build distributions
+    needs: ci
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -34,9 +42,6 @@ jobs:
             echo "::error::Release tag $TAG doesn't match pyproject.toml version $version (expected v$version)"
             exit 1
           fi
-
-      - name: Run the tests
-        run: uv run --locked pytest -q
 
       - name: Check the classifiers are ones PyPI accepts
         run: |
