@@ -8,6 +8,8 @@ Here it is in action: the user enters their name, starts a conversation, and ask
 
 ## How it works
 
+### What your app gets
+
 The library gives you one function, `voice_agent()`, built with [Streamlit custom components (v2)](https://docs.streamlit.io/develop/api-reference/custom-components/st.components.v2.component). Call it, and your app shows a panel with:
 
 - Start, End, and Mute buttons, plus a New conversation button once a call ends.
@@ -16,7 +18,9 @@ The library gives you one function, `voice_agent()`, built with [Streamlit custo
 
 The panel matches your app's light, dark, or [custom theme](https://docs.streamlit.io/develop/concepts/configuration/theming).
 
-Behind the scenes, Python's only job is to create an [access token](https://docs.livekit.io/frontends/authentication/tokens/). The audio never passes through your Streamlit server. The diagram below follows one conversation:
+### Behind the scenes
+
+Python's only job is to create an [access token](https://docs.livekit.io/frontends/authentication/tokens/). The audio never passes through your Streamlit server. The diagram below follows one conversation:
 
 1. Your Streamlit script calls `voice_agent()`, which creates the token and hands it to the voice panel in the browser.
 2. The panel uses the token to join a fresh LiveKit [room](https://docs.livekit.io/intro/basics/rooms-participants-tracks/), created for this conversation.
