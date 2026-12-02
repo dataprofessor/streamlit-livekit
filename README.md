@@ -219,19 +219,6 @@ Going live takes two deployments: the agent on LiveKit Cloud, and the app wherev
 
    Wherever you host it, serve the app over HTTPS: browsers only allow microphone access on HTTPS pages or `localhost`.
 
-## Development
-
-```console
-git clone https://github.com/dataprofessor/streamlit-livekit
-cd streamlit-livekit
-uv sync
-uv run streamlit run example/streamlit_app.py
-```
-
-The code lives in [`streamlit_livekit/`](streamlit_livekit/). The Python API is in `__init__.py`, and the browser side (HTML, CSS, and JS) is in `frontend/`. Streamlit serves the CSS and JS from the `asset_dir` declared in `streamlit_livekit/pyproject.toml`. Edits to the JS and CSS show up when you reload the page, but Python changes need a restart of `streamlit run`.
-
-Run the tests with `uv run pytest`, and format and lint with `uv run ruff format` and `uv run ruff check`.
-
 ## Notes
 
 - The browser loads `livekit-client` from jsDelivr the first time you start a conversation.
